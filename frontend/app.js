@@ -1,4 +1,4 @@
-const API_BASE = "http://127.0.0.1:8000/api/v1";
+const API_BASE = "https://pocketpulse-fx89.onrender.com/api/v1";
 const THREAD_ID = "pulse-main";
 const TOKEN_KEY = "pocketpulse_token";
 const AUTOLOCK_STORAGE_KEY = "pocketpulse_goal_autolock_v1";
