@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketPulse • Financial Independence Coach (18–25)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button
+        type="button"
+        id="menuToggleBtn"
+        class="hamburger-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="true"
+        style="display: none;"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <span class="dot"></span>
+      <h1>PocketPulse</h1>
+      <span class="badge">INR ₹</span>
+      <span class="age-pill" id="ageStageLabel" style="display: none;"></span>
+    </div>
+    <div class="topbar-actions">
+      <div class="cycle-pill" id="cycleLabel">Loading cycle...</div>
+      <button type="button" id="editIncomeBtn" class="btn secondary small" style="display: none;">Update Income</button>
+      <button type="button" id="logoutBtn" class="btn secondary small" style="display: none;">Log Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth Gate -->
+    <section id="authSection" class="card auth-card" style="display: none;">
+      <h2 id="authTitle">Log In to PocketPulse</h2>
+      <p class="hint">Build everyday money confidence, protect your freedom, and grow savings at your own pace.</p>
+      <form id="authForm" class="stack-form">
+        <div class="field" id="nameField" style="display: none;">
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g., Aarav Sharma" />
+        </div>
+        <div class="field" id="dobField" style="display: none;">
+          <label for="authDob">Date of Birth (for age-smart coaching)</label>
+          <input type="date" id="authDob" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="authPassword" placeholder="Minimum 6 characters" minlength="6" required />
+            <button type="button" class="eye-btn" data-target="authPassword" aria-label="Show or hide password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="field" id="confirmPasswordField" style="display: none;">
+          <label for="authConfirmPassword">Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" id="authConfirmPassword" placeholder="Re-enter your password" minlength="6" />
+            <button type="button" class="eye-btn" data-target="authConfirmPassword" aria-label="Show or hide confirm password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn primary" id="authSubmitBtn">Log In</button>
+        <button type="button" class="btn secondary" id="toggleAuthMode">Need an account? Sign Up</button>
+        <p class="hint" id="authStatus"></p>
+      </form>
+    </section>
+
+    <!-- Monthly Income Setup / Edit Prompt -->
+    <section id="incomeSetupSection" class="card auth-card" style="display: none;">
+      <div class="card-head-row">
+        <h2 id="incomeSetupTitle">What is your monthly income or allowance?</h2>
+        <button type="button" id="backToDashboardBtn" class="btn secondary small" style="display: none;">
+          Back to Dashboard
+        </button>
+      </div>
+      <p class="hint">
+        Your monthly allowance or stipend is your starting fuel for independence. PocketPulse turns it into a clear daily Safe-to-Spend number so you stay in control.
+      </p>
+      <form id="incomeForm" class="stack-form">
+        <div class="field">
+          <label for="monthlyIncomeInput">Monthly Income / Allowance (₹)</label>
+          <input type="number" id="monthlyIncomeInput" step="0.01" min="1" placeholder="e.g., 8000" required />
+        </div>
+        <button type="submit" class="btn primary" id="incomeSubmitBtn">Continue to Dashboard</button>
+        <p class="hint" id="incomeStatus"></p>
+      </form>
+    </section>
+
+    <!-- Main Dashboard with Collapsible Left Sidebar -->
+    <div id="dashboardApp" style="display: none;">
+      <div class="app-shell" id="appShell">
+        <aside class="sidebar card" id="sidebarMenu" aria-label="Primary navigation">
+          <p class="sidebar-label">Your Money Hub</p>
+          <nav class="sidebar-nav">
+            <button type="button" class="nav-item active" data-tab="dashboard">Dashboard</button>
+            <button type="button" class="nav-item" data-tab="transactions">Transactions</button>
+            <button type="button" class="nav-item" data-tab="goals">Goals</button>
+            <button type="button" class="nav-item" data-tab="savings">Savings</button>
+            <button type="button" class="nav-item" data-tab="bills">Bills</button>
+            <button type="button" class="nav-item" data-tab="coach">AI Coach</button>
+            <button type="button" class="nav-item" data-tab="upcoming">History & Auto-Lock</button>
+          </nav>
+        </aside>
+
+        <div class="main-content">
+          <!-- Automated Date & Age-Smart Pacing Banner -->
+          <section class="pace-banner">
+            <div>
+              <strong id="dateSuggestionText">Checking today's cycle pace...</strong>
+              <p class="hint" id="paceGuidanceText" style="margin-top: 3px;"></p>
+              <p class="age-tip-line" id="ageFocusText"></p>
+            </div>
+          </section>
+
+          <!-- Smart Alerts & Month-End Rollover Banner -->
+          <div id="smartAlertsContainer" class="alerts-stack"></div>
+
+          <!-- Top 4 Summary Cards -->
+          <section class="metrics-grid-4">
+            <article class="card highlight">
+              <p class="label">Safe to Spend Today</p>
+              <h2 class="value" id="safeToSpend">₹0.00</h2>
+              <p class="hint" id="daysLeftHint">— days left in month</p>
+            </article>
+
+            <article class="card">
+              <p class="label">Freedom Left This Month</p>
+              <h2 class="value" id="currentBalance">₹0.00</h2>
+              <p class="hint" id="incomeExpenseHint">Income: ₹0 • Spent: ₹0</p>
+            </article>
+
+            <article class="card">
+              <p class="label">Emergency Cushion</p>
+              <h2 class="value" id="emergencySavingsVal">₹0.00</h2>
+              <p class="hint">Your safety net for sudden moments</p>
+            </article>
+
+            <article class="card">
+              <p class="label">Dream & Skill Goals</p>
+              <h2 class="value" id="totalTargetAmount">₹0.00</h2>
+              <p class="hint" id="goalsSavedHint">Saved toward goals: ₹0.00</p>
+            </article>
+          </section>
+
+          <!-- Tab 1: Dashboard Overview -->
+          <section id="tab-dashboard" class="tab-panel active">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Monthly Freedom Pace</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Financial independence starts with finishing the month strong—without rationing on day 25.
+                </p>
+                <div class="bar-header">
+                  <span id="budgetUsedLabel">₹0.00 spent</span>
+                  <span id="budgetPctLabel">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="budgetProgressFill" style="width: 0%;"></div>
+                </div>
+                <p class="hint" id="budgetRemainingText" style="margin-top: 8px;">
+                  Log expenses to see how your monthly allowance is pacing.
+                </p>
+              </div>
+
+              <div class="card">
+                <h3>Where Your Money Goes</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Spot categories taking a big bite early so you can choose what actually matters to you.
+                </p>
+                <div id="categoryBreakdownList" class="category-list">
+                  <p class="hint">No expenses logged yet.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 2: Transactions -->
+          <section id="tab-transactions" class="tab-panel" style="display: none;">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Log Spend or Bonus Income</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Every entry sharpens your daily Safe-to-Spend and helps you own your choices.
+                </p>
+                <form id="txForm" class="stack-form">
+                  <div class="row">
+                    <div class="field">
+                      <label for="txType">Type</label>
+                      <select id="txType">
+                        <option value="expense">Expense</option>
+                        <option value="income">Extra Income</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="txAmount">Amount (₹)</label>
+                      <input type="number" id="txAmount" step="0.01" min="1" placeholder="120" required />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="txCategory">Category (Optional)</label>
+                    <select id="txCategory">
+                      <option value="">Auto-detect from note</option>
+                      <option value="Food">Food</option>
+                      <option value="Transport">Transport</option>
+                      <option value="Bills">Bills</option>
+                      <option value="Shopping">Shopping</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="txNote">Note</label>
+                    <input type="text" id="txNote" placeholder="e.g., auto ride or lunch" required />
+                  </div>
+
+                  <button type="submit" class="btn primary">Save Transaction</button>
+                  <p class="status-text" id="txStatus"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3>Recent Money Moves</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Review recent activity or remove accidental entries anytime.
+                </p>
+                <div id="transactionsList" class="tx-list">
+                  <p class="hint">No transactions logged yet.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 3: Personal Goals -->
+          <section id="tab-goals" class="tab-panel" style="display: none;">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Your Personal Goals</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Fund things you genuinely want—gear, trips, courses, or milestones—without touching your emergency safety net.
+                </p>
+                <div id="goalsList" class="goals-list"></div>
+              </div>
+
+              <div class="card">
+                <h3>Create a Goal</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Turn "someday" into a clear target with a steady monthly lock.
+                </p>
+                <form id="goalForm" class="stack-form">
+                  <div class="field">
+                    <label for="goalTitle">What do you want to buy or do?</label>
+                    <input type="text" id="goalTitle" placeholder="e.g., Headphones, Workshop, or Goa Trip" required />
+                  </div>
+                  <div class="row">
+                    <div class="field">
+                      <label for="goalTarget">Goal Target (₹)</label>
+                      <input type="number" id="goalTarget" step="0.01" min="1" placeholder="4000" required />
+                    </div>
+                    <div class="field">
+                      <label for="goalLocked">Monthly Lock (₹)</label>
+                      <input type="number" id="goalLocked" step="0.01" min="0" placeholder="500" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn secondary">Add Personal Goal</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 4: Emergency Savings & Month-End Rollover -->
+          <section id="tab-savings" class="tab-panel" style="display: none;">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Emergency Cushion (Your Independence Buffer)</h3>
+                <p class="hint">
+                  Real independence means unexpected expenses don't derail your month. Drop in spare cash anytime or sweep leftover funds at month-end.
+                </p>
+
+                <div class="stat-lines top-gap">
+                  <div class="stat-row">
+                    <span>Current Emergency Cushion</span>
+                    <strong id="savingsTabEmergencyTotal">₹0.00</strong>
+                  </div>
+                  <div class="stat-row">
+                    <span>Available Leftover Balance to Roll Over</span>
+                    <strong id="savingsTabLeftoverAvailable">₹0.00</strong>
+                  </div>
+                </div>
+
+                <form id="emergencyDepositForm" class="stack-form top-gap">
+                  <h4>Boost Your Cushion Anytime</h4>
+                  <div class="field">
+                    <label for="emergencyDepositInput">Amount to Save (₹)</label>
+                    <input type="number" id="emergencyDepositInput" step="0.01" min="1" placeholder="e.g., 500" required />
+                  </div>
+                  <div class="field">
+                    <label for="emergencyDepositNote">Reason / Note (Optional)</label>
+                    <input type="text" id="emergencyDepositNote" placeholder="e.g., sudden travel or medical buffer" />
+                  </div>
+                  <div class="chip-row">
+                    <button type="button" class="chip-btn" data-emergency="200">+ ₹200</button>
+                    <button type="button" class="chip-btn" data-emergency="500">+ ₹500</button>
+                    <button type="button" class="chip-btn" data-emergency="1000">+ ₹1,000</button>
+                  </div>
+                  <button type="submit" class="btn primary">Save to Emergency Cushion</button>
+                  <p class="status-text" id="emergencyDepositStatus"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <h3>Month-End Rollover</h3>
+                <p class="hint">
+                  Reward your discipline at the end of the month by sweeping unspent balance into your Emergency Cushion before a new cycle starts.
+                </p>
+
+                <form id="rolloverForm" class="stack-form top-gap">
+                  <div class="field">
+                    <label for="rolloverAmountInput">Amount to Roll Over (₹) — Leave blank for all leftover</label>
+                    <input type="number" id="rolloverAmountInput" step="0.01" min="1" placeholder="Roll over full leftover balance" />
+                  </div>
+                  <button type="submit" class="btn secondary" id="rolloverAllBtn">Roll Over Leftover Balance</button>
+                  <p class="status-text" id="rolloverStatus"></p>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 5: Recurring Bills & Subscriptions -->
+          <section id="tab-bills" class="tab-panel" style="display: none;">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Add Recurring Bill / Subscription</h3>
+                <p class="hint" style="margin-bottom: 10px;">
+                  Lock in predictable bills and subscriptions so you know what's truly free to spend.
+                </p>
+                <form id="billForm" class="stack-form">
+                  <div class="field">
+                    <label for="billTitle">Bill or Subscription Name</label>
+                    <input type="text" id="billTitle" placeholder="e.g., Hostel Wi-Fi or Spotify" required />
+                  </div>
+                  <div class="row">
+                    <div class="field">
+                      <label for="billAmount">Monthly Amount (₹)</label>
+                      <input type="number" id="billAmount" step="0.01" min="1" placeholder="499" required />
+                    </div>
+                    <div class="field">
+                      <label for="billDay">Due Day (1–31)</label>
+                      <input type="number" id="billDay" min="1" max="31" placeholder="e.g., 5" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="billCategory">Category</label>
+                    <select id="billCategory">
+                      <option value="bills">Bills</option>
+                      <option value="subscriptions">Subscriptions</option>
+                      <option value="academics_work">Academics / Hostel</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn primary">Add Recurring Bill</button>
+                  <p class="status-text" id="billStatus"></p>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-head-row">
+                  <h3>Monthly Recurring Bills</h3>
+                  <span class="badge" id="activeBillsTotalBadge">₹0.00 / mo</span>
+                </div>
+                <p class="hint" style="margin-top: 6px;">
+                  Pause subscriptions you aren't using to free up daily spending room right away.
+                </p>
+                <div id="recurringBillsList" class="goals-list top-gap">
+                  <p class="hint">No recurring bills added yet.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 6: AI Coach -->
+          <section id="tab-coach" class="tab-panel" style="display: none;">
+            <div class="card chat-card">
+              <div class="chat-header">
+                <div>
+                  <h3>PocketPulse AI Coach</h3>
+                  <p class="hint">Adapts to your age & chat habits to help you build independence.</p>
+                </div>
+                <div class="chat-header-actions">
+                  <span class="thread-tag">Thread: pulse-main</span>
+                  <button type="button" id="clearChatBtn" class="btn secondary small">Clear Chat</button>
+                </div>
+              </div>
+
+              <div class="dob-inline-bar">
+                <label for="coachDobInput">Your Date of Birth:</label>
+                <input type="date" id="coachDobInput" />
+                <button type="button" id="saveDobBtn" class="btn secondary small">Save DOB</button>
+                <span class="hint" id="dobStatusText"></span>
+              </div>
+
+              <div id="chatMessages" class="chat-messages"></div>
+
+              <form id="chatForm" class="chat-input-row">
+                <input
+                  type="text"
+                  id="chatInput"
+                  placeholder="e.g., I spent 90 on snacks. Can I spend 200 tonight?"
+                  autocomplete="off"
+                  required
+                />
+                <button type="submit" class="btn primary">Send</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Tab 7: History & Auto-Lock -->
+          <section id="tab-upcoming" class="tab-panel" style="display: none;">
+            <div class="two-col-grid">
+              <div class="card">
+                <h3>Monthly History & Export</h3>
+                <p class="hint">
+                  Track how your emergency cushion and spending habits grow month over month and download a clean CSV summary.
+                </p>
+              </div>
+
+              <div class="card">
+                <h3>Smart Goal Auto-Lock</h3>
+                <p class="hint">
+                  Automatically set aside your monthly goal lock on your chosen day so your independence goals move forward hands-free.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
