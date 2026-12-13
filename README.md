@@ -4,10 +4,9 @@ PocketPulse is a full-stack financial independence coach web application built f
 
 ## Live Demo
 
-- **Web App (Frontend):** [https://pocketpulse-frontend.onrender.com/](https://pocketpulse-frontend.onrender.com/)
-- **API Docs (Backend Swagger):** [https://pocketpulse-fx89.onrender.com/docs](https://pocketpulse-fx89.onrender.com/docs)
+- **Web App:** [https://pocketpulse-frontend.onrender.com/](https://pocketpulse-frontend.onrender.com/)
 
-> **Note:** Both services are hosted on Render's free tier, so the first request after an idle period may take ~50–60 seconds while the backend instance wakes up.
+> **Note:** Hosted on Render's free tier, so the first action after an idle period may take ~50–60 seconds while the backend server wakes up.
 
 ## Key Features
 - **Safe-to-Spend & Budgeting:** Track monthly income, log expenses and extra income, and manage recurring bills.
