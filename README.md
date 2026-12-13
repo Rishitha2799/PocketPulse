@@ -2,6 +2,13 @@
 
 PocketPulse is a full-stack financial independence coach web application built for young adults (ages 18–25), featuring a FastAPI backend, SQLite persistence, and a vanilla HTML/CSS/JavaScript frontend.
 
+## Live Demo
+
+- **Web App (Frontend):** [https://pocketpulse-frontend.onrender.com/](https://pocketpulse-frontend.onrender.com/)
+- **API Docs (Backend Swagger):** [https://pocketpulse-fx89.onrender.com/docs](https://pocketpulse-fx89.onrender.com/docs)
+
+> **Note:** Both services are hosted on Render's free tier, so the first request after an idle period may take ~50–60 seconds while the backend instance wakes up.
+
 ## Key Features
 - **Safe-to-Spend & Budgeting:** Track monthly income, log expenses and extra income, and manage recurring bills.
 - **Goals & Milestone Celebrations:** Create savings/independence goals with progress tracking and completion highlights.
